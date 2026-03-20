@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Love Story - Till Jannah</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'ui-serif', 'Georgia', 'Cambria', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- React & Framer Motion -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .selection-pink::selection {
+            background-color: #fce7f3;
+        }
+    </style>
+</head>
+<body class="selection-pink">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { motion, AnimatePresence } = Motion;
+
+        // Lucide Icons as SVG Components
+        const Heart = ({ size = 24, className = "", fill = "none" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+        );
+
+        const Star = ({ size = 24, className = "", fill = "none" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+        );
+
+        const Moon = ({ size = 24, className = "", fill = "none" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+        );
+
+        const Sparkles = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                <path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
+            </svg>
+        );
+
+        const ChevronRight = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        );
+
+        const RefreshCw = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/>
+            </svg>
+        );
+
+        const Volume2 = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+        );
+
+        const VolumeX = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
+            </svg>
+        );
+
+        const PHASES = [
+            { id: 1, title: "Bismillah", content: "Bismillah 🤍\nBefore you go ahead…\nJust know, everything you are about to see is only for you… my jaan 🌙", icon: <Moon className="w-8 h-8 text-amber-200" /> },
+            { id: 2, title: "The Beginning", content: "One random night…\nI opened Snapchat out of boredom\nAnd I found someone… different 🤍", icon: <Sparkles className="w-8 h-8 text-pink-300" /> },
+            { id: 3, title: "First Impression", content: "There was something about you…\nYour modesty, your simplicity\nIt felt rare… it felt pure 🤍", icon: <Heart className="w-8 h-8 text-pink-400" /> },
+            { id: 4, title: "First Interaction", content: "I sent a request…\nYou accepted…\nBut you were careful, and I respected that 🤍", icon: <Star className="w-8 h-8 text-amber-100" /> },
+            { id: 5, title: "Pure Intention", content: "I didn’t want anything haram…\nSo I chose honesty…\nAnd I sent you a Nikah proposal 🤍", icon: <Heart className="w-8 h-8 text-pink-500 fill-pink-500" /> },
+            { id: 6, title: "Your Response", content: "You didn’t reject me…\nYou said your parents will decide\nAnd that moment… meant everything to me 🤍", icon: <Sparkles className="w-8 h-8 text-pink-200" /> },
+            { id: 7, title: "Growing Bond", content: "We spoke less… but it meant more\nEvery word, every moment… felt real 🤍", icon: <Heart className="w-8 h-8 text-pink-300" /> },
+            { id: 8, title: "A Special Moment", content: "On 26th December…\nYou told your mother about me\nAnd that’s when I realized…\nYou are truly rare 🤍", icon: <Star className="w-8 h-8 text-amber-200 fill-amber-200" /> },
+            { id: 9, title: "Your Voice", content: "The first time I heard your voice…\nIt felt like peace I never knew before 🤍", icon: <Sparkles className="w-8 h-8 text-pink-400" /> },
+            { id: 10, title: "Care & Love", content: "When I was unwell…\nYou came all the way just to give me medicine\nThat moment… I’ll never forget 🤍", icon: <Heart className="w-8 h-8 text-red-300" /> },
+            { id: 11, title: "Realization", content: "I don’t love you for looks…\nI love your heart, your modesty, your soul 🤍", icon: <Star className="w-8 h-8 text-amber-100" /> },
+            { id: 12, title: "Change in Life", content: "You changed me…\nFrom being careless to becoming better\nMy life bloomed after you came 🤍", icon: <Sparkles className="w-8 h-8 text-pink-500" /> },
+            { id: 13, title: "Boundaries", content: "Even when we wanted to meet…\nWe chose respect over desires\nBecause our love is pure 🤍", icon: <Heart className="w-8 h-8 text-pink-200 border-pink-200" /> },
+            { id: 14, title: "Ramadan", content: "In Ramadan…\nWe chose Allah over everything\nAnd somehow… our love became even stronger 🤍", icon: <Moon className="w-8 h-8 text-amber-300" /> },
+            { id: 15, title: "Promise", content: "I may not meet you today…\nBut I promise… I’m yours forever 🤍", icon: <Heart className="w-8 h-8 text-pink-600 fill-pink-600" /> },
+            { id: 16, title: "Final Ending", content: "I love you… my jaan 🤍\nTill Jannah, InshaAllah ✨", icon: <Sparkles className="w-12 h-12 text-amber-400" /> },
+            { id: 17, title: "Eid Mubarak", content: "Eid Mubarak, my wife, my cute wife 🌙🤍\nAlhamdulillah for having you in my life — you are my peace, my dua.\nMay Allah keep you happy, healthy, and always smiling… your happiness is my everything.\nBarakAllahu feeki, habibti — I love you, till Jannah InshaAllah ✨", icon: <Moon className="w-12 h-12 text-amber-200 fill-amber-100/30" /> },
+        ];
+
+        const BackgroundElements = () => {
+            const [elements, setElements] = useState([]);
+            const [flares, setFlares] = useState([]);
+
+            useEffect(() => {
+                const newElements = Array.from({ length: 30 }).map((_, i) => ({
+                    id: i,
+                    x: Math.random() * 100,
+                    y: Math.random() * 100,
+                    size: Math.random() * 15 + 8,
+                    duration: Math.random() * 15 + 15,
+                    delay: Math.random() * 20,
+                    type: i % 3 === 0 ? 'heart' : i % 3 === 1 ? 'star' : 'petal',
+                    rotation: Math.random() * 360,
+                }));
+                setElements(newElements);
+
+                const newFlares = Array.from({ length: 4 }).map((_, i) => ({
+                    id: i,
+                    x: Math.random() * 100,
+                    y: Math.random() * 100,
+                    size: Math.random() * 400 + 300,
+                    duration: Math.random() * 20 + 20,
+                }));
+                setFlares(newFlares);
+            }, []);
+
+            return (
+                <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+                    {flares.map((flare) => (
+                        <motion.div
+                            key={`flare-${flare.id}`}
+                            animate={{
+                                x: [0, 50, -50, 0],
+                                y: [0, -30, 30, 0],
+                                opacity: [0.03, 0.08, 0.03],
+                                scale: [1, 1.1, 0.9, 1],
+                            }}
+                            transition={{
+                                duration: flare.duration,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                            style={{
+                                position: "absolute",
+                                left: `${flare.x}%`,
+                                top: `${flare.y}%`,
+                                width: flare.size,
+                                height: flare.size,
+                                background: "radial-gradient(circle, rgba(255,182,193,0.4) 0%, transparent 70%)",
+                                filter: "blur(60px)",
+                                borderRadius: "50%",
+                                transform: "translate(-50%, -50%)",
+                            }}
+                        />
+                    ))}
+
+                    {elements.map((el) => (
+                        <motion.div
+                            key={el.id}
+                            initial={{ opacity: 0, y: "110vh", x: `${el.x}vw`, rotate: el.rotation }}
+                            animate={{
+                                opacity: [0, 0.15, 0],
+                                y: "-10vh",
+                                x: [`${el.x}vw`, `${el.x + (el.type === 'petal' ? 15 : 5)}vw`, `${el.x - 5}vw`],
+                                rotate: el.rotation + 360,
+                            }}
+                            transition={{
+                                duration: el.duration,
+                                repeat: Infinity,
+                                delay: el.delay,
+                                ease: "linear",
+                            }}
+                            style={{
+                                position: "absolute",
+                                left: 0,
+                                top: 0,
+                            }}
+                        >
+                            {el.type === 'heart' ? (
+                                <Heart className="text-pink-300/30 fill-pink-200/20" size={el.size} />
+                            ) : el.type === 'star' ? (
+                                <Star className="text-amber-200/30 fill-amber-100/20" size={el.size} />
+                            ) : (
+                                <div 
+                                    style={{ 
+                                        width: el.size, 
+                                        height: el.size * 1.5, 
+                                        backgroundColor: 'rgba(255, 192, 203, 0.15)',
+                                        borderRadius: '100% 0% 100% 0% / 100% 0% 100% 0%',
+                                        transform: 'rotate(45deg)',
+                                        boxShadow: '0 0 10px rgba(255, 255, 255, 0.2)'
+                                    }} 
+                                />
+                            )}
+                        </motion.div>
+                    ))}
+                </div>
+            );
+        };
+
+        const SOUNDS = {
+            click: "https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3",
+            transition: "https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3",
+        };
+
+        const RenderText = ({ text }) => {
+            const emojiRegex = /(\p{Extended_Pictographic}\u{FE0F}?|\p{Emoji_Presentation})/gu;
+            const parts = text.split(emojiRegex);
+
+            return (
+                <>
+                    {parts.map((part, i) => {
+                        if (!part) return null;
+                        const isEmoji = /(\p{Extended_Pictographic}\u{FE0F}?|\p{Emoji_Presentation})/u.test(part);
+                        if (isEmoji) {
+                            return (
+                                <motion.span
+                                    key={i}
+                                    initial={{ scale: 0.8 }}
+                                    animate={{ scale: [1, 1.2, 1] }}
+                                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                                    className="inline-block mx-1 text-2xl md:text-3xl drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                                >
+                                    {part}
+                                </motion.span>
+                            );
+                        }
+                        return <span key={i}>{part}</span>;
+                    })}
+                </>
+            );
+        };
+
+        function App() {
+            const [currentPhase, setCurrentPhase] = useState(-1);
+            const [isMuted, setIsMuted] = useState(false);
+
+            const playSound = (type) => {
+                if (isMuted) return;
+                const audio = new Audio(SOUNDS[type]);
+                audio.volume = 0.2;
+                audio.play().catch(() => {});
+            };
+
+            useEffect(() => {
+                if (currentPhase >= 0) {
+                    playSound('transition');
+                }
+            }, [currentPhase]);
+
+            const startJourney = () => {
+                playSound('click');
+                setCurrentPhase(0);
+            };
+
+            const nextPhase = () => {
+                if (currentPhase < PHASES.length - 1) {
+                    playSound('click');
+                    setCurrentPhase(currentPhase + 1);
+                }
+            };
+
+            const resetStory = () => {
+                playSound('click');
+                setCurrentPhase(-1);
+            };
+
+            const phase = currentPhase >= 0 ? PHASES[currentPhase] : null;
+
+            return (
+                <div className="min-h-screen bg-[#FFF5F7] flex items-center justify-center p-6 font-serif selection:bg-pink-100 overflow-hidden relative">
+                    <div className="fixed inset-0 bg-gradient-to-br from-[#FFF5F7] via-[#FFE4E9] to-[#FFF0F3] z-0" />
+                    <BackgroundElements />
+
+                    <motion.div
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1, delay: 0.5 }}
+                        className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none"
+                    >
+                        <div className="px-6 py-2 bg-white/30 backdrop-blur-md border border-white/60 rounded-full shadow-sm">
+                            <span className="text-2xl md:text-3xl font-serif text-pink-900/80 drop-shadow-sm tracking-widest" dir="rtl">
+                                عید مبارک
+                            </span>
+                        </div>
+                        <motion.div
+                            animate={{ opacity: [0.3, 0.6, 0.3] }}
+                            transition={{ duration: 3, repeat: Infinity }}
+                            className="mt-1 text-[8px] uppercase tracking-[0.4em] font-sans font-bold text-pink-800/40"
+                        >
+                            Eid Mubarak
+                        </motion.div>
+                    </motion.div>
+
+                    <motion.button
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        onClick={() => setIsMuted(!isMuted)}
+                        className="fixed top-6 right-6 z-50 p-3 bg-white/60 backdrop-blur-md border border-white/80 rounded-full text-pink-800/40 hover:text-pink-800 hover:bg-white/80 transition-all shadow-sm"
+                    >
+                        {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                    </motion.button>
+
+                    <main className="relative z-10 w-full max-w-2xl">
+                        <AnimatePresence mode="wait">
+                            {currentPhase === -1 ? (
+                                <motion.div
+                                    key="intro"
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 1.05 }}
+                                    transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                                    className="flex flex-col items-center text-center space-y-12"
+                                >
+                                    <div className="space-y-4">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: 0.3 }}
+                                            className="flex justify-center"
+                                        >
+                                            <div className="p-6 bg-white/40 backdrop-blur-sm rounded-full border border-white/60 shadow-xl shadow-pink-100/20">
+                                                <Heart className="w-12 h-12 text-pink-400 fill-pink-200/50 animate-pulse" />
+                                            </div>
+                                        </motion.div>
+                                        <motion.h1
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: 0.5 }}
+                                            className="text-4xl md:text-5xl lg:text-6xl text-pink-900 font-medium tracking-tight"
+                                        >
+                                            Our Love Story
+                                        </motion.h1>
+                                        <motion.p
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 0.6 }}
+                                            transition={{ delay: 0.7 }}
+                                            className="text-sm uppercase tracking-[0.5em] font-sans font-bold text-pink-800/80"
+                                        >
+                                            Till Jannah, InshaAllah
+                                        </motion.p>
+                                    </div>
+
+                                    <motion.button
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 1 }}
+                                        whileHover={{ scale: 1.05, letterSpacing: "0.2em" }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={startJourney}
+                                        className="px-12 py-4 bg-white/80 border border-pink-200 rounded-full text-pink-900 font-sans font-bold uppercase tracking-[0.15em] text-xs shadow-2xl shadow-pink-200/50 hover:bg-pink-50 transition-all"
+                                    >
+                                        Begin Journey
+                                    </motion.button>
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key={currentPhase}
+                                    initial={{ opacity: 0, x: 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: -20 }}
+                                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                                    className="bg-white/30 backdrop-blur-xl border border-white/80 rounded-[3rem] p-10 md:p-16 shadow-[0_32px_64px_-16px_rgba(255,182,193,0.3)] flex flex-col items-center text-center space-y-10"
+                                >
+                                    <motion.div
+                                        initial={{ scale: 0, rotate: -15 }}
+                                        animate={{ scale: 1, rotate: 0 }}
+                                        transition={{ delay: 0.3, type: "spring", damping: 15 }}
+                                        className="p-5 bg-white/90 rounded-3xl shadow-lg shadow-pink-100/50 border border-pink-50"
+                                    >
+                                        {phase?.icon}
+                                    </motion.div>
+
+                                    <div className="space-y-2">
+                                        <motion.h2
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 0.4 }}
+                                            className="text-[10px] uppercase tracking-[0.4em] font-sans font-black text-pink-900"
+                                        >
+                                            Chapter {phase?.id}
+                                        </motion.h2>
+                                        <motion.div className="h-px w-8 bg-pink-200 mx-auto" />
+                                    </div>
+
+                                    <div className="space-y-8 min-h-[120px] flex flex-col justify-center">
+                                        {phase?.content.split("\n").map((line, i) => (
+                                            <motion.p
+                                                key={i}
+                                                initial={{ opacity: 0, y: 10 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: 0.5 + i * 0.2 }}
+                                                className="text-2xl md:text-3xl lg:text-4xl text-pink-950 leading-[1.4] font-medium italic"
+                                            >
+                                                <RenderText text={line} />
+                                            </motion.p>
+                                        ))}
+                                    </div>
+
+                                    <div className="pt-10 w-full flex justify-center">
+                                        {currentPhase < PHASES.length - 1 ? (
+                                            <motion.button
+                                                whileHover={{ scale: 1.02, x: 5 }}
+                                                whileTap={{ scale: 0.98 }}
+                                                onClick={nextPhase}
+                                                className="group flex items-center space-x-3 px-10 py-4 bg-pink-900/5 hover:bg-pink-900/10 border border-pink-900/10 rounded-2xl text-pink-900 font-sans font-bold uppercase tracking-widest text-[10px] transition-all"
+                                            >
+                                                <span>Continue</span>
+                                                <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                                            </motion.button>
+                                        ) : (
+                                            <motion.button
+                                                whileHover={{ scale: 1.05 }}
+                                                whileTap={{ scale: 0.95 }}
+                                                onClick={resetStory}
+                                                className="group flex items-center space-x-3 px-10 py-4 bg-pink-900 text-white rounded-2xl font-sans font-bold uppercase tracking-widest text-[10px] shadow-xl shadow-pink-900/20 transition-all"
+                                            >
+                                                <RefreshCw size={14} className="group-hover:rotate-180 transition-transform duration-700" />
+                                                <span>Relive the Journey</span>
+                                            </motion.button>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        {currentPhase >= 0 && (
+                            <motion.div 
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="mt-12 flex flex-col items-center space-y-4"
+                            >
+                                <div className="flex space-x-1.5">
+                                    {PHASES.map((_, i) => (
+                                        <motion.div
+                                            key={i}
+                                            initial={false}
+                                            animate={{
+                                                width: i === currentPhase ? 24 : 6,
+                                                backgroundColor: i <= currentPhase ? "rgba(190, 24, 93, 0.6)" : "rgba(190, 24, 93, 0.1)",
+                                            }}
+                                            className="h-1.5 rounded-full transition-all duration-500"
+                                        />
+                                    ))}
+                                </div>
+                                <p className="text-[9px] uppercase tracking-[0.3em] text-pink-900/40 font-black">
+                                    {currentPhase + 1} of {PHASES.length}
+                                </p>
+                            </motion.div>
+                        )}
+                    </main>
+
+                    <footer className="fixed bottom-8 text-[9px] uppercase tracking-[0.5em] text-pink-900/30 font-bold z-10">
+                        A Pure Love Journey — Till Jannah
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
